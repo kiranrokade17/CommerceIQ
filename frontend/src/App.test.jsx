@@ -60,7 +60,7 @@ it('refreshes an empty checklist and keeps filename presence separate from valid
   expect(await screen.findByText('0 of 2')).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Check files' }))
   expect(await screen.findByText('All filenames found')).toBeVisible()
-  expect(screen.getByText(/still need validation/)).toBeVisible()
+  expect(screen.getByText(/file availability only/)).toBeVisible()
 })
 
 it('recovers from a service failure on retry', async () => {

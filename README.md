@@ -6,7 +6,7 @@ Transform Raw Data into Intelligent Business Decisions.
 
 CommerceIQ is a local-first project for examining sales, purchasing patterns and delivery performance using the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The goal is to let a manager trace a change in a KPI to its supporting orders and compare possible actions.
 
-**Phase 1 is complete.** The current workspace reports API availability and checks for nine source filenames on disk. A green checklist means the names are present. File contents, historical coverage and business metrics have yet to be validated. The [phase tracker](PROJECT_STATUS.md) records verification results and remaining work.
+**Phase 2 is complete.** The local pipeline validated 1,550,922 source records and loaded 99,441 orders spanning September 4, 2016 through October 17, 2018. The browser provides the setup checklist. The pipeline and notebooks supply the current data quality evidence. Analytical dashboards are scheduled for later phases. See the [phase tracker](PROJECT_STATUS.md) for measured results.
 
 ![CommerceIQ local setup workspace showing nine detected filenames](docs/dataset-setup.png)
 
@@ -42,7 +42,33 @@ Open the [workspace](http://127.0.0.1:5173/), [health endpoint](http://127.0.0.1
 
 Follow [data/README.md](data/README.md). Extract the previously downloaded ZIP and put the nine original files directly under `data/raw/`. Choose **Check files** to refresh the list. The app does not upload data or download a dataset. No Kaggle credentials are needed.
 
-Phase 2 requires file confirmation and explicit approval before validation or ingestion. A validation report will precede any database load. PostgreSQL and Docker are unnecessary to run Phase 1.
+### Validate and load PostgreSQL
+
+The original workspace already has a committed snapshot. On a fresh machine run the following PowerShell commands from the project root. Validation writes `reports/dataset_validation_report.json`. Resolve reported blocking errors before loading.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\validate_dataset.py
+if ($LASTEXITCODE) { throw 'Resolve the dataset validation errors before proceeding' }
+.\.venv\Scripts\python.exe scripts\local_postgres.py start
+if ($LASTEXITCODE) { throw 'PostgreSQL startup failed' }
+.\.venv\Scripts\python.exe -m alembic upgrade head
+if ($LASTEXITCODE) { throw 'Database migration failed' }
+.\.venv\Scripts\python.exe -m pipelines.orchestrator --mode full
+if ($LASTEXITCODE) { throw 'Ingestion failed' }
+.\.venv\Scripts\python.exe scripts\check_ingestion.py
+if ($LASTEXITCODE) { throw 'Reconciliation failed' }
+.\.venv\Scripts\python.exe scripts\check_notebooks.py
+```
+
+The PostgreSQL helper downloads a pinned, checksum-verified Windows x64 binary from Maven Central on first use. It initializes a loopback-only PostgreSQL 17.12 cluster on port 55432 with a dedicated `commerceiq` database and `ciq_owner` role. Local credentials and the cluster live under ignored `.tools/`. **Keep this directory private and persistent.** The cluster starts on demand without installing a Windows service. After reboot, run the start command again. For your own PostgreSQL database set CIQ_DATABASE_URL and omit the local helper commands.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\local_postgres.py status
+.\.venv\Scripts\python.exe -m pipelines.orchestrator --mode incremental
+.\.venv\Scripts\python.exe scripts\check_ingestion.py
+```
+
+When finished with the local database, stop it with `.\.venv\Scripts\python.exe scripts\local_postgres.py stop`. The incremental mode compares complete source snapshots and processes changed files. Repeating an identical snapshot creates a ledger entry without duplicating rows. See [ETL rules and recovery](docs/etl_methodology.md), the [migration](sql/schema/001_ingestion.sql) and [quality checks](sql/data_quality/phase2.sql).
 
 ### Configuration
 
@@ -51,7 +77,8 @@ The API loads optional values from the root `.env` and accepts process environme
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | CIQ_ENVIRONMENT | local | local, test or production. Production disables Swagger and OpenAPI routes |
-| CIQ_RAW_DIR | data/raw | Project-relative folder for the filename check |
+| CIQ_RAW_DIR | data/raw | Project-relative folder used by the filename check, validation and ingestion |
+| CIQ_DATABASE_URL | unset | Optional server-side PostgreSQL connection URI for an existing dedicated database |
 | CIQ_ALLOWED_ORIGINS | Loopback and localhost on port 5173 | JSON array of explicit HTTP(S) origins without trailing slashes |
 | CIQ_LOG_LEVEL | INFO | Request log threshold. DEBUG, INFO, WARNING or ERROR |
 
@@ -62,9 +89,9 @@ This foundation is intended for a trusted local computer. Keep the services boun
 ```powershell
 $env:Path = "$PWD\.tools\node-v24.24.0-win-x64;$env:Path"
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m ruff check backend
-.\.venv\Scripts\python.exe -m ruff format --check backend
-.\.venv\Scripts\python.exe -m pytest backend -q
+.\.venv\Scripts\python.exe -m ruff check backend pipelines scripts tests
+.\.venv\Scripts\python.exe -m ruff format --check backend pipelines scripts tests
+.\.venv\Scripts\python.exe -m pytest -q
 npm.cmd --prefix frontend run lint
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
@@ -87,6 +114,10 @@ flowchart LR
     C --> D[Service health]
     C --> E[Expected filename check]
     E -->|Directory entries only| F[Local raw folder]
+    F --> G[Validator and source profile]
+    G --> H[Transactional pipeline]
+    H --> I[(PostgreSQL staging and clean tables)]
+    I --> J[Reconciled CSV snapshots and notebooks]
 ```
 
-See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for the target ETL, star schema, analytical APIs, forecasting, automation and Power BI milestones. The source currency will be BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings. Findings and portfolio claims will require reproducible evidence.
+See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for the star schema, analytical APIs, forecasting, automation and Power BI milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.

@@ -5,8 +5,8 @@ Updated 2026-12-15. The [development plan](DEVELOPMENT_PLAN.md) defines phase bo
 | Phase | Status | Completion evidence or remaining work |
 | --- | --- | --- |
 | 1. Foundation | Complete | Repository, architecture, isolated dependencies, API, setup screen and startup checks verified |
-| 2. Data engineering | Awaiting approval | File confirmation, validation, profiling, PostgreSQL, cleaning and ETL |
-| 3. Warehouse and SQL | Pending | Star schema, analytical views, 40+ queries, notebooks and KPI reconciliation |
+| 2. Data engineering | Complete | Nine CSVs profiled and ingested, PostgreSQL and export counts reconciled, repeat runs and rollback tested |
+| 3. Warehouse and SQL | Awaiting approval | Star schema, analytical views, 40+ queries, notebooks and KPI reconciliation |
 | 4. Core application | Pending | Analytical APIs, filters, dashboards and business modules |
 | 5. Advanced analytics | Pending | Segmentation, diagnosis, forecasting, anomalies, scenarios and insights |
 | 6. Automation and BI | Pending | Replay, monitoring, quality, Power BI and reports |
@@ -39,8 +39,41 @@ Initial inventory found an empty workspace, Windows PowerShell 5.1, Python 3.13.
 
 Initial tests caught incorrect filename matching and overly broad origin parsing. Both were fixed and retested. The build initially referenced a missing Inter stylesheet. It now bundles the package entry point.
 
-### Next decision
+## Phase 2 record
 
-**Waiting for the user to confirm the nine CSVs are ready and approve Phase 2.** No CSV contents have been inspected, validated or ingested. PostgreSQL is pending. No analytical or forecasting results exist.
+2026-12-15 — The user approved Phase 2 and confirmed readiness before validation. All nine original files passed the source contract. The observed purchase range runs from 2016-09-04 21:15:19 to 2018-10-17 17:30:18. Preserve the source timestamps without timezone conversion.
 
-After approval, start with scripts/validate_dataset.py and write reports/dataset_validation_report.json using measured source properties. Stop before loading if any blocking issue is found.
+### Source reconciliation
+
+| Source | Staged | Quarantined | Clean rows |
+| --- | ---: | ---: | ---: |
+| Categories | 71 | 0 | 71 |
+| Geolocation | 1,000,163 | 261,831 | 19,015 |
+| Customers | 99,441 | 0 | 99,441 |
+| Sellers | 3,095 | 0 | 3,095 |
+| Products | 32,951 | 0 | 32,951 |
+| Orders | 99,441 | 0 | 99,441 |
+| Items | 112,650 | 0 | 112,650 |
+| Payments | 103,886 | 0 | 103,886 |
+| Reviews | 99,224 | 0 | 99,224 |
+| **Total** | **1,550,922** | **261,831** | **569,774** |
+
+The pipeline accepted 1,289,091 source rows. The only exclusions were exact duplicate geolocation observations. The remaining 738,332 observations were grouped into 19,015 ZIP prefixes, explaining the difference between accepted and clean totals. Eight prefixes had observations in multiple states.
+
+- All six mandatory relationships passed. Missing optional ZIP lookups affected 278 customers and 7 sellers. A further 610 products lacked categories and 13 products had untranslated category names. These rows were retained.
+- 99,441 customer records represent 96,096 distinct customer_unique_id values. The combined review ID and order ID was unique. Review ID alone had 814 repeats beyond the first occurrence.
+- Of 96,478 delivered orders, 96,470 had valid delivery timing. Eight remain in order counts with null duration and delay. Two payments had zero installments, represented as unknown in clean data.
+
+### Delivery and verification
+
+- Installed isolated Windows PostgreSQL 17.12 on loopback port 55432. Alembic reached 001_ingestion. Source, control and cleaned relations are operational. The PostgreSQL process is started on demand, with credentials and database files inside ignored .tools.
+- Full committed snapshot `0f978725-b833-452b-b821-5039f55f80c5` recorded 10.330 s for validation and 33.913 s for staging, transformations, checks and export through the final ledger update. Times reflect this machine and this run. Full and incremental reruns both recorded unchanged, with no extra source rows.
+- Separate checks verified hashes, staging, accepted and rejected counts, exported files, identity and delivery grain, and exact all-status sums of item prices, freight and payment amounts independently across CSV and SQL.
+- Executed both notebooks from fresh kernels. Passed 24 Python tests, six frontend tests, Ruff, ESLint, production frontend build and Chrome checks. The isolated PostgreSQL test exercised incremental updates, rollback after a forced export error and retry.
+- Local evidence is in `reports/dataset_validation_report.json`, `reports/ingestion_checks.json`, per-run reports and executed notebook copies. Use [ETL methodology](docs/etl_methodology.md) and the [run instructions](README.md) to reproduce it.
+
+### Issues resolved and remaining scope
+
+Two initial database load attempts rolled back. Replaced a driver COPY count with an explicit staging count. Canceled a slow export, checked the query plan and added ANALYZE before same-transaction joins. Failed runs remain in control.runs. The canceled export folder is marked FAILED.txt. Use only a committed snapshot with SUCCESS.json.
+
+Incremental loads accept changed files in complete snapshots and refuse disappearing keys. The browser remains a file checklist. Warehouse analytics, monitoring and dashboards are pending. **Wait for Phase 3 approval before building the warehouse and SQL analyses.**

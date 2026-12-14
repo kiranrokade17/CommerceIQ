@@ -26,6 +26,6 @@ Invoke-Item -LiteralPath .\data\raw
 ## Storage policy
 
 - Treat `raw/` as immutable input. The Phase 1 service lists expected filenames without opening the CSVs.
-- Reserve `processed/` for derived outputs, `rejected/` for quarantined records and reasons, and `incoming/` for later incremental workflows.
+- Use `processed/<run_id>/` only when SUCCESS.json is present and the database ledger shows success. The matching `rejected/<run_id>/` contains quarantined rows with reasons for each processed source. Reserve `incoming/` for later replay work.
 - Keep row-level inputs, outputs, model artifacts, local reports and credentials out of Git. Review aggregate outputs before any publication.
-- Validation and profiling require Phase 2 approval. Resolve blocking issues before ingestion. Keep test fixtures in isolated temporary directories.
+- See [the ingestion guide](../docs/etl_methodology.md). Resolve blocking issues before ingestion. Keep test fixtures in isolated temporary directories.

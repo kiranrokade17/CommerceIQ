@@ -42,17 +42,17 @@ export default function SetupGuide({ directory, complete }) {
         {complete ? (
           <>
             <p className="body-copy">
-              All required files are in the project folder. The CSV contents still need validation.
+              All required filenames are present. This checklist shows file availability only.
             </p>
             <div>
               <h3>Source folder</h3>
               <Directory path={directory} />
             </div>
             <div>
-              <h3>Next step</h3>
+              <h3>Data validation</h3>
               <p className="body-copy">
-                After Phase 2 approval, validation will check columns, data types and relationships
-                before any records are loaded.
+                The local pipeline checks columns, data types and relationships before loading.
+                Find its latest results in <code className="break-all">reports/dataset_validation_report.json</code>.
               </p>
             </div>
           </>
