@@ -23,6 +23,7 @@ pydantic-settings==2.16.4
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 pytz==2026.6
+scipy==1.18.1
 SQLAlchemy==2.0.59
 starlette==1.10.0
 typeguard==4.7.0
