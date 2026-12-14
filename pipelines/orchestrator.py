@@ -68,6 +68,14 @@ def ingest(conn, profile: dict, folder: Path, data: Path, mode: str) -> dict:
                     ):
                         raise ValueError(f"{name} changed during ingestion")
                 status = "succeeded" if changed else "unchanged"
+                if changed:
+                    # Publish clean data and all derived tables in the same transaction.
+                    conn.execute(
+                        "UPDATE control.runs SET status='succeeded', finished_at=clock_timestamp() "
+                        "WHERE run_id=%s",
+                        (run_id,),
+                    )
+                    conn.execute("SELECT warehouse.refresh_snapshot(%s)", (run_id,))
                 duration = round(perf_counter() - start, 3)
                 conn.execute(
                     """

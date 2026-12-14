@@ -49,7 +49,7 @@ def sample(tmp_path):
     return folder
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def isolated_database(tmp_path_factory):
     """Start a fresh loopback-only PostgreSQL instance on a temporary port."""
     binary = ROOT / ".tools/postgres/bin"
@@ -91,9 +91,13 @@ def isolated_database(tmp_path_factory):
             dbname="postgres",
             autocommit=True,
         ) as conn:
-            conn.execute(
-                (ROOT / "sql/schema/001_ingestion.sql").read_text(encoding="utf-8")
-            )
+            for source in (
+                "schema/001_ingestion",
+                "schema/002_warehouse",
+                "views/002_metrics",
+                "transformations/002_refresh",
+            ):
+                conn.execute((ROOT / f"sql/{source}.sql").read_text(encoding="utf-8"))
             yield conn
     finally:
         subprocess.run([*ctl, "stop"], check=True)

@@ -112,6 +112,7 @@ def test_transactional_pipeline(isolated_database, sample, monkeypatch):
     assert [row["source"] for row in run()["results"]] == ["reviews"]
     assert scalar("SELECT review_score FROM clean.reviews") == 5
     assert scalar("SELECT count(*) FROM clean.reviews") == 1
+    assert scalar("SELECT rating FROM warehouse.order_metrics") == 5
 
     modify(sample, "reviews", {"review_score": "3"})
 
@@ -125,8 +126,10 @@ def test_transactional_pipeline(isolated_database, sample, monkeypatch):
     assert scalar("SELECT review_score FROM clean.reviews") == 5
     assert scalar("SELECT count(*) FROM staging.reviews") == 2
     assert scalar("SELECT count(*) FROM control.runs WHERE status='failed'") == 1
+    assert scalar("SELECT rating FROM warehouse.order_metrics") == 5
     assert run()["status"] == "succeeded"
     assert scalar("SELECT review_score FROM clean.reviews") == 3
+    assert scalar("SELECT rating FROM warehouse.order_metrics") == 3
 
     modify(sample, "reviews", {"review_id": "b" * 32})
     with pytest.raises(ValueError, match="disappeared"):
