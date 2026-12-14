@@ -6,8 +6,8 @@ Updated 2026-12-15. The [development plan](DEVELOPMENT_PLAN.md) defines phase bo
 | --- | --- | --- |
 | 1. Foundation | Complete | Repository, architecture, isolated dependencies, API, setup screen and startup checks verified |
 | 2. Data engineering | Complete | Nine CSVs profiled and ingested, PostgreSQL and export counts reconciled, repeat runs and rollback tested |
-| 3. Warehouse and SQL | Awaiting approval | Star schema, analytical views, 40+ queries, notebooks and KPI reconciliation |
-| 4. Core application | Pending | Analytical APIs, filters, dashboards and business modules |
+| 3. Warehouse and SQL | Complete | 6 dimensions, 5 facts, 45 executed queries, 15 reconciled measures, 6 notebooks |
+| 4. Core application | Awaiting approval | Analytical APIs, filters, dashboards and business modules |
 | 5. Advanced analytics | Pending | Segmentation, diagnosis, forecasting, anomalies, scenarios and insights |
 | 6. Automation and BI | Pending | Replay, monitoring, quality, Power BI and reports |
 | 7. Quality and portfolio | Pending | End-to-end test evidence, measurements, case study and release |
@@ -76,4 +76,23 @@ The pipeline accepted 1,289,091 source rows. The only exclusions were exact dupl
 
 Two initial database load attempts rolled back. Replaced a driver COPY count with an explicit staging count. Canceled a slow export, checked the query plan and added ANALYZE before same-transaction joins. Failed runs remain in control.runs. The canceled export folder is marked FAILED.txt. Use only a committed snapshot with SUCCESS.json.
 
-Incremental loads accept changed files in complete snapshots and refuse disappearing keys. The browser remains a file checklist. Warehouse analytics, monitoring and dashboards are pending. **Wait for Phase 3 approval before building the warehouse and SQL analyses.**
+Incremental loads accept changed files in complete snapshots and refuse disappearing keys. The browser remains a file checklist.
+
+## Phase 3 record
+
+2026-12-15 — Approved and completed against the original committed snapshot. Rechecked Phase 2 hashes, output counts, amounts and PostgreSQL status before the warehouse backfill.
+
+### Delivered
+
+- Migration 002_warehouse populated six dimensions and five facts. The order materialization combines separate item, payment and review aggregates. Changed loads update the warehouse inside the ingestion transaction. A standard refresh can block readers briefly.
+- Added 45 [business SQL questions](docs/business_questions.md) with methods and interpretation, the [model and ER diagram](docs/data_dictionary.md), [KPI dictionary](docs/kpi_dictionary.md), [findings and limitations](docs/sql_analysis.md), and notebooks 03–06. Pinned SciPy and Matplotlib locally.
+- Preserved sparse months and one delivered order without payment records. The monthly comparison rule admits 18 of 26 months. The historical RFM reference is 2018-08-30.
+
+### Verification
+
+- [Warehouse checks](scripts/check_warehouse.py) passed. All 15 overview measures agreed with independent Python calculations from the original CSVs. BRL totals matched exactly. Delivered GMV was 13,221,498.11 across 96,478 orders. Recorded payments totaled 15,422,461.77 and freight charges totaled 2,198,275.64.
+- All 45 statements produced results against PostgreSQL. Execution plans and buffer measurements are in reports/query_plans.json. The slowest server execution observed in this run was 380.433 ms. The reports folder also contains warehouse_checks.json and six executed notebooks.
+- All six notebooks ran from fresh kernels. The statistical notebook compares review timing and first-purchase restrictions separately. Among 88,210 eligible first purchases with responses at or after delivery, the late group had a 10.04 percentage point higher low-rating share (95% interval 8.30–11.91). This observational result cannot establish causality.
+- 25 Python tests and 6 frontend tests passed, along with Python dependency checks, Ruff, ESLint and the Vite production build. The isolated PostgreSQL tests exercised warehouse updates, rollback, two lines × two payments × two reviews, missing comparison periods and all 45 queries on sparse fixtures.
+
+**Awaiting Phase 4 approval.** The browser still provides the setup checklist. Analytical endpoints and business dashboards remain to be built.

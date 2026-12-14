@@ -14,9 +14,11 @@ The server keeps the filename allowlist. It compares directory entries, excludes
 
 ## Data boundaries
 
-The [implementation plan](../DEVELOPMENT_PLAN.md) contains the target diagram and fact grains. A separate validator checks every source record before ingestion. The first Alembic migration creates control, staging and clean schemas. Psycopg streams records into PostgreSQL. Pandera and NumPy enforce reconciliation before commit. See [ETL methodology](etl_methodology.md) for the load sequence and recovery rules. The warehouse is planned for Phase 3.
+The [implementation plan](../DEVELOPMENT_PLAN.md) contains the target diagram. A separate validator checks every source record before ingestion. The first Alembic migration creates control, staging and clean schemas. Psycopg streams records into PostgreSQL. Pandera and NumPy enforce reconciliation before commit. See [ETL methodology](etl_methodology.md) for the load sequence and recovery rules.
 
-A single order may have multiple items, payments and reviews. For example, joining two items and two payments on order ID creates four rows. Summing either child value at that point counts it twice. Each child must first be aggregated at a common reporting grain. A category slice must document whether it measures item contribution or selects whole orders. Tests will compare SQL against independent Python calculations.
+Migration 002 creates [six dimensions and five facts](data_dictionary.md), their indexes, reusable views and a materialized order summary. It backfills the last successful ingestion if one exists. Each changed import upserts the current clean snapshot, recalculates planner statistics and refreshes order_metrics in the same database transaction. The importer and the migration share an advisory lock. The non-concurrent materialized refresh can briefly block readers. This tradeoff keeps publication atomic on a local laptop. Unchanged runs skip this work.
+
+A single order may have multiple items, payments and reviews. For example, joining two items and two payments on order ID creates four rows. Summing either child value at that point counts it twice. Each child must first be aggregated at a common reporting grain. A category slice must document whether it measures item contribution or selects whole orders. The [warehouse checker](../scripts/check_warehouse.py) compares SQL with independent Python calculations.
 
 A future replay worker will maintain separate as-of state. It must never reveal a delivery or review before its timestamp. Historical analytics, forecasts and scenario assumptions need distinct provenance in the UI and reports.
 

@@ -6,7 +6,21 @@ Transform Raw Data into Intelligent Business Decisions.
 
 CommerceIQ is a local-first project for examining sales, purchasing patterns and delivery performance using the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The goal is to let a manager trace a change in a KPI to its supporting orders and compare possible actions.
 
-**Phase 2 is complete.** The local pipeline validated 1,550,922 source records and loaded 99,441 orders spanning September 4, 2016 through October 17, 2018. The browser provides the setup checklist. The pipeline and notebooks supply the current data quality evidence. Analytical dashboards are scheduled for later phases. See the [phase tracker](PROJECT_STATUS.md) for measured results.
+**Phase 3 is complete.** The local pipeline validated 1,550,922 records from nine original CSVs. The PostgreSQL warehouse covers 99,441 orders purchased between September 4, 2016 and October 17, 2018. The browser provides the setup checklist. Analytical dashboards are scheduled for Phase 4. See the [phase tracker](PROJECT_STATUS.md) for evidence and remaining work.
+
+## Explore the analysis
+
+Delivered orders accounted for BRL 13,221,498.11 in merchandise. Across 96,470 eligible deliveries, 93.23% arrived on time. Low ratings were more common for late deliveries. The size of that association changed substantially when responses submitted before delivery were excluded.
+
+![Delivered merchandise by month with partial months muted](docs/monthly-gmv.png)
+
+- [Verified results, charts and statistical limitations](docs/sql_analysis.md)
+- [45 business questions and executable PostgreSQL queries](docs/business_questions.md)
+- [Warehouse diagram and data dictionary](docs/data_dictionary.md)
+- [KPI formulas, attribution and eligibility](docs/kpi_dictionary.md)
+- [Six reproducible notebooks](notebooks)
+
+## Local setup screen
 
 ![CommerceIQ local setup workspace showing nine detected filenames](docs/dataset-setup.png)
 
@@ -57,6 +71,10 @@ if ($LASTEXITCODE) { throw 'Database migration failed' }
 if ($LASTEXITCODE) { throw 'Ingestion failed' }
 .\.venv\Scripts\python.exe scripts\check_ingestion.py
 if ($LASTEXITCODE) { throw 'Reconciliation failed' }
+.\.venv\Scripts\python.exe scripts\check_warehouse.py
+if ($LASTEXITCODE) { throw 'Warehouse validation failed' }
+.\.venv\Scripts\python.exe scripts\check_queries.py
+if ($LASTEXITCODE) { throw 'SQL validation failed' }
 .\.venv\Scripts\python.exe scripts\check_notebooks.py
 ```
 
@@ -66,6 +84,7 @@ The PostgreSQL helper downloads a pinned, checksum-verified Windows x64 binary f
 .\.venv\Scripts\python.exe scripts\local_postgres.py status
 .\.venv\Scripts\python.exe -m pipelines.orchestrator --mode incremental
 .\.venv\Scripts\python.exe scripts\check_ingestion.py
+.\.venv\Scripts\python.exe scripts\check_warehouse.py
 ```
 
 When finished with the local database, stop it with `.\.venv\Scripts\python.exe scripts\local_postgres.py stop`. The incremental mode compares complete source snapshots and processes changed files. Repeating an identical snapshot creates a ledger entry without duplicating rows. See [ETL rules and recovery](docs/etl_methodology.md), the [migration](sql/schema/001_ingestion.sql) and [quality checks](sql/data_quality/phase2.sql).
@@ -118,6 +137,9 @@ flowchart LR
     G --> H[Transactional pipeline]
     H --> I[(PostgreSQL staging and clean tables)]
     I --> J[Reconciled CSV snapshots and notebooks]
+    I --> K[(PostgreSQL warehouse)]
+    K --> L[Materialized order metrics]
+    L --> M[Business SQL and analytical notebooks]
 ```
 
-See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for the star schema, analytical APIs, forecasting, automation and Power BI milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.
+See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for analytical APIs, forecasting, automation and Power BI milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.
