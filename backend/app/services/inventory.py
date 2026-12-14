@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.schemas.setup import SourceFile, SourceInventory
+from ..schemas.setup import SourceFile, SourceInventory
 
 EXPECTED_SOURCES = {
     "Customers": "olist_customers_dataset.csv",

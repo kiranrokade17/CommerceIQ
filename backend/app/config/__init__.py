@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import HttpUrl, TypeAdapter, field_validator
+from pydantic import HttpUrl, SecretStr, TypeAdapter, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["local", "test", "production"] = "local"
+    database_url: SecretStr | None = None
     raw_dir: Path = Path("data/raw")
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

@@ -5,6 +5,7 @@
 .env.*
 !.env.example
 *.key
+*.password
 *.pem
 *.pfx
 *.p12
