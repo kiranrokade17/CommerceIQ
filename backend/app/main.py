@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.api.analytics import router as analytics
 from app.api.routes import router
 from app.config import Settings
 from app.utils.logging import request_logger
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     api.include_router(router)
+    api.include_router(analytics)
     return api
 
 

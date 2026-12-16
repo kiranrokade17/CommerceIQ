@@ -30,7 +30,7 @@ def test_process_health_and_schema(client):
     assert len(response.headers["X-Request-ID"]) == 32
     assert response.headers["cache-control"] == "no-store"
     paths = client.get("/api/openapi.json").json()["paths"]
-    assert set(paths) == {"/api/v1/health", "/api/v1/setup/files"}
+    assert {"/api/v1/health", "/api/v1/setup/files", "/api/v1/overview"} <= paths.keys()
 
 
 def test_restrict_origins(client):
