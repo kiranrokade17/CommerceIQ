@@ -21,7 +21,7 @@ function openWorkspace() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter><App /></MemoryRouter>
+      <MemoryRouter initialEntries={['/setup']}><App /></MemoryRouter>
     </QueryClientProvider>,
   )
 }

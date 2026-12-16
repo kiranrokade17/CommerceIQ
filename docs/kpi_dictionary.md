@@ -7,7 +7,7 @@ These definitions describe the historical warehouse. The [SQL catalogue](busines
 - Attribute every record to the order purchase date in the original timestamp convention. “All” includes every order status. “Delivered” requires order_status = delivered even for historical months. These are final outcomes by purchase date, unsuitable for replay without availability adjustments.
 - A buyer is a distinct customer_unique_id. The order-specific customer_id links the order to the customer dimension. Missing child rows leave the order in the base. A missing aggregate is unknown. Zero is a recorded value.
 - Aggregate items, payments and reviews separately at order grain before joining. Each delivered order has at most one vote in the overall average rating. The review distribution uses events and has a separate denominator.
-- The overview covers the complete snapshot. For a future filter, apply eligibility to the selected population and recalculate ratios and distinct buyers. Use a matching order set for tender filters. For an item selection, attribute only matching item lines to GMV and freight and explicitly label any whole-order measure. Never apportion payments across categories or sellers without an allocation rule.
+- The unfiltered API covers the complete snapshot. The [browser](dashboard_guide.md) opens on the latest six consecutive comparable months. Each filter recalculates ratios and distinct buyers. A tender filter selects matching orders. Product, category and seller filters restrict GMV and freight to matching lines while preserving whole-order payments and ratings.
 
 ## Executive measures
 

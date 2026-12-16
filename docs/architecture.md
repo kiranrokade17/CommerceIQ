@@ -2,10 +2,12 @@
 
 ## Current runtime
 
-The browser loads a Vite-served React application on 127.0.0.1 port 5173. Axios uses relative URLs. The /api proxy forwards to Uvicorn on 127.0.0.1 port 8000. TanStack Query owns the request lifecycle. The header polls process health every 30 seconds. The checklist refreshes on request and when stale queries regain focus. A manual refresh requests both endpoints.
+The browser loads a Vite-served React application on 127.0.0.1 port 5173. Axios uses relative URLs. The /api proxy forwards to Uvicorn on 127.0.0.1 port 8000. TanStack Query manages warehouse metadata, report and table requests. Only the Data source screen polls process health every 30 seconds. Its checklist refreshes on request and when stale queries regain focus.
 
 | Endpoint | Success | Failure semantics |
 | --- | --- | --- |
+| GET /api/v1/filters and analytical reports | [Dashboard guide](dashboard_guide.md) lists reports and options | Invalid input returns 422. Missing warehouse or lost connection returns 503 |
+| GET /api/v1/tables/{name} | Sorted page or CSV download | Oversized export returns 413 |
 | GET /api/v1/health | Process status, application version and environment | Connection failure indicates that the API cannot be reached |
 | GET /api/v1/setup/files | Configured relative directory, UTC check time and one presence flag per expected source | HTTP 503 if the directory cannot be listed. A missing individual file has a false flag |
 | GET /api/openapi.json and /api/docs | OpenAPI specification and interactive documentation | Disabled in production mode |
@@ -24,4 +26,4 @@ A future replay worker will maintain separate as-of state. It must never reveal 
 
 ## Operational scope
 
-The current services are local development processes. The CLI, migrations and quality checks use the database. The setup API remains independent of PostgreSQL. Analytical endpoints, scheduled jobs, reporting and external BI consumers are planned for later phases.
+Analytical requests use read-only repeatable-read transactions with a 20-second SQL statement timeout. A process-local cache retains up to 64 entries keyed by warehouse refresh and request parameters. Exports bypass this cache. Separate requests can see different refreshes, so check snapshot IDs when reconciling results during ingestion. The setup API remains independent of PostgreSQL. Keep the services on loopback. Scheduled jobs, report generation and external BI connections remain pending.

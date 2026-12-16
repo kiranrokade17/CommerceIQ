@@ -1,3 +1,4 @@
+
 # CommerceIQ
 
 **E-Commerce Decision Intelligence Platform**
@@ -6,7 +7,11 @@ Transform Raw Data into Intelligent Business Decisions.
 
 CommerceIQ is a local-first project for examining sales, purchasing patterns and delivery performance using the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The goal is to let a manager trace a change in a KPI to its supporting orders and compare possible actions.
 
-**Phase 3 is complete.** The local pipeline validated 1,550,922 records from nine original CSVs. The PostgreSQL warehouse covers 99,441 orders purchased between September 4, 2016 and October 17, 2018. The browser provides the setup checklist. Analytical dashboards are scheduled for Phase 4. See the [phase tracker](PROJECT_STATUS.md) for evidence and remaining work.
+**Phase 4 is complete.** Eight interactive dashboards use the local PostgreSQL warehouse. The pipeline validated 1,550,922 records from nine original CSVs covering 99,441 orders purchased between September 4, 2016 and October 17, 2018. See the [phase tracker](PROJECT_STATUS.md) for evidence and remaining work.
+
+Open the [executive dashboard](http://127.0.0.1:5173/) after starting the database, API and frontend. The [dashboard guide](docs/dashboard_guide.md) explains the initial six-month period, filters, scoring and exports. Use **All history** in the date picker to reconcile the figures below.
+
+![Executive overview of historical Olist sales](docs/executive-overview.png)
 
 ## Explore the analysis
 
@@ -19,10 +24,6 @@ Delivered orders accounted for BRL 13,221,498.11 in merchandise. Across 96,470 e
 - [Warehouse diagram and data dictionary](docs/data_dictionary.md)
 - [KPI formulas, attribution and eligibility](docs/kpi_dictionary.md)
 - [Six reproducible notebooks](notebooks)
-
-## Local setup screen
-
-![CommerceIQ local setup workspace showing nine detected filenames](docs/dataset-setup.png)
 
 ## Run locally on Windows 11
 
@@ -37,9 +38,10 @@ npm.cmd --prefix frontend ci --no-audit --no-fund
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-Use two terminals in the project root. Start the API in the first.
+On a fresh checkout, follow **Validate and load PostgreSQL** below before using analytics. For an existing local warehouse, use two terminals in the project root. Start the database and API in the first.
 
 ```powershell
+.\.venv\Scripts\python.exe scripts\local_postgres.py start
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -54,7 +56,7 @@ Open the [workspace](http://127.0.0.1:5173/), [health endpoint](http://127.0.0.1
 
 ### Local dataset
 
-Follow [data/README.md](data/README.md). Extract the previously downloaded ZIP and put the nine original files directly under `data/raw/`. Choose **Check files** to refresh the list. The app does not upload data or download a dataset. No Kaggle credentials are needed.
+Follow [data/README.md](data/README.md). Extract the previously downloaded ZIP and put the nine original files directly under `data/raw/`. Choose **Check files** on [Data source](http://127.0.0.1:5173/setup) to refresh the list. The app does not upload data or download a dataset. No Kaggle credentials are needed.
 
 ### Validate and load PostgreSQL
 
@@ -73,6 +75,8 @@ if ($LASTEXITCODE) { throw 'Ingestion failed' }
 if ($LASTEXITCODE) { throw 'Reconciliation failed' }
 .\.venv\Scripts\python.exe scripts\check_warehouse.py
 if ($LASTEXITCODE) { throw 'Warehouse validation failed' }
+.\.venv\Scripts\python.exe scripts\check_dashboards.py
+if ($LASTEXITCODE) { throw 'Dashboard validation failed' }
 .\.venv\Scripts\python.exe scripts\check_queries.py
 if ($LASTEXITCODE) { throw 'SQL validation failed' }
 .\.venv\Scripts\python.exe scripts\check_notebooks.py
@@ -140,6 +144,9 @@ flowchart LR
     I --> K[(PostgreSQL warehouse)]
     K --> L[Materialized order metrics]
     L --> M[Business SQL and analytical notebooks]
+    C --> N[Analytics API]
+    N --> L
+    N --> K
 ```
 
 See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for analytical APIs, forecasting, automation and Power BI milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.

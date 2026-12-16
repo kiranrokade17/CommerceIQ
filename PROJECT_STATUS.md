@@ -1,14 +1,14 @@
 # CommerceIQ development tracker
 
-Updated 2026-12-15. The [development plan](DEVELOPMENT_PLAN.md) defines phase boundaries and checks. Record evidence and unresolved issues here after every phase.
+Updated 2026-12-16. The [development plan](DEVELOPMENT_PLAN.md) defines phase boundaries and checks. Record evidence and unresolved issues here after every phase.
 
 | Phase | Status | Completion evidence or remaining work |
 | --- | --- | --- |
 | 1. Foundation | Complete | Repository, architecture, isolated dependencies, API, setup screen and startup checks verified |
 | 2. Data engineering | Complete | Nine CSVs profiled and ingested, PostgreSQL and export counts reconciled, repeat runs and rollback tested |
 | 3. Warehouse and SQL | Complete | 6 dimensions, 5 facts, 45 executed queries, 15 reconciled measures, 6 notebooks |
-| 4. Core application | Awaiting approval | Analytical APIs, filters, dashboards and business modules |
-| 5. Advanced analytics | Pending | Segmentation, diagnosis, forecasting, anomalies, scenarios and insights |
+| 4. Core application | Complete | Eight dashboards, read-only APIs, seven downloadable tables, verified SQL and browser results |
+| 5. Advanced analytics | Awaiting approval | Extend segmentation, diagnosis, forecasting, anomalies, scenarios and insights |
 | 6. Automation and BI | Pending | Replay, monitoring, quality, Power BI and reports |
 | 7. Quality and portfolio | Pending | End-to-end test evidence, measurements, case study and release |
 
@@ -95,4 +95,21 @@ Incremental loads accept changed files in complete snapshots and refuse disappea
 - All six notebooks ran from fresh kernels. The statistical notebook compares review timing and first-purchase restrictions separately. Among 88,210 eligible first purchases with responses at or after delivery, the late group had a 10.04 percentage point higher low-rating share (95% interval 8.30–11.91). This observational result cannot establish causality.
 - 25 Python tests and 6 frontend tests passed, along with Python dependency checks, Ruff, ESLint and the Vite production build. The isolated PostgreSQL tests exercised warehouse updates, rollback, two lines × two payments × two reviews, missing comparison periods and all 45 queries on sparse fixtures.
 
-**Awaiting Phase 4 approval.** The browser still provides the setup checklist. Analytical endpoints and business dashboards remain to be built.
+## Phase 4 record
+
+2026-12-16 — Approved and completed. The [dashboard guide](docs/dashboard_guide.md) includes operating instructions, API routes, definitions and limitations. See the [executive overview](docs/executive-overview.png).
+
+### Delivered
+
+- Built eight dashboards covering executive metrics, sales, customers, products, sellers, delivery, geography and satisfaction. Added search, URL filters, drill-downs, server pagination, CSV, theme, settings and methodology. Data source remains available at /setup.
+- The default period uses February through July 2018, the last six consecutive complete months. All history is selectable. The initial view shows 40,210 orders and BRL 5,454,903.48 in delivered GMV. Rule-based RFM and seller scoring are descriptive.
+
+### Verification
+
+- Rechecked 15 warehouse metrics. The [dashboard checker](scripts/check_dashboards.py) reconciled eight reports, 100 seller scores, default and filtered exports, calendar-month sales and an empty selection. Independent SQL matched the São Paulo, Health Beauty and Credit Card filter at 1,422 orders and BRL 178,362.76. See reports/dashboard_checks.json locally.
+- Passed 28 Python tests, 11 frontend tests, Ruff, ESLint and production build. Chrome exercised all 11 routes at widths from 320 to 1,440 pixels. Verified browser CSV, pagination, sorting, details, date changes, search, settings persistence, mobile navigation and the cohort heatmap against the built frontend.
+- Fixed cohort overflow and excluded non-delivered merchandise from exported GMV. A browser check initially opened the date picker before the prior filter change completed. Waiting for the expected headline total resolved the test race.
+
+### Remaining limits
+
+The local app uses historical data and has no public deployment or authentication. CSV exports stop at 100,000 rows or about 32 million characters. Vite still warns about the lazy Plotly cohort bundle at 1.37 MB minified, about 452 KB gzip. The state map also loads on demand. Phase 5 requires approval under the master prompt.
