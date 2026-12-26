@@ -1,6 +1,6 @@
 # CommerceIQ development tracker
 
-Updated 2026-12-16. The [development plan](DEVELOPMENT_PLAN.md) defines phase boundaries and checks. Record evidence and unresolved issues here after every phase.
+Updated 2026-12-27. The [development plan](DEVELOPMENT_PLAN.md) defines phase boundaries and checks. The request to complete the remaining work authorizes Phases 5 through 7 in sequence.
 
 | Phase | Status | Completion evidence or remaining work |
 | --- | --- | --- |
@@ -8,8 +8,8 @@ Updated 2026-12-16. The [development plan](DEVELOPMENT_PLAN.md) defines phase bo
 | 2. Data engineering | Complete | Nine CSVs profiled and ingested, PostgreSQL and export counts reconciled, repeat runs and rollback tested |
 | 3. Warehouse and SQL | Complete | 6 dimensions, 5 facts, 45 executed queries, 15 reconciled measures, 6 notebooks |
 | 4. Core application | Complete | Eight dashboards, read-only APIs, seven downloadable tables, verified SQL and browser results |
-| 5. Advanced analytics | Awaiting approval | Extend segmentation, diagnosis, forecasting, anomalies, scenarios and insights |
-| 6. Automation and BI | Pending | Replay, monitoring, quality, Power BI and reports |
+| 5. Advanced analytics | Implemented | Forecast evaluation, GMV drivers, scenarios, alerts and insights. Browser regression in Phase 7 |
+| 6. Automation and BI | In progress | Replay, monitoring, quality, Power BI and reports |
 | 7. Quality and portfolio | Pending | End-to-end test evidence, measurements, case study and release |
 
 ## Phase 1 record
@@ -113,3 +113,7 @@ Incremental loads accept changed files in complete snapshots and refuse disappea
 ### Remaining limits
 
 The local app uses historical data and has no public deployment or authentication. CSV exports stop at 100,000 rows or about 32 million characters. Vite still warns about the lazy Plotly cohort bundle at 1.37 MB minified, about 452 KB gzip. The state map also loads on demand. Phase 5 requires approval under the master prompt.
+
+## Phase 5 record
+
+2026-12-27 — The request to finish all remaining phases supersedes the earlier approval pause. Added five decision pages and APIs, extending the existing historical RFM analysis. The default GMV change reconciles across all three breakdowns and two components. The checker found 34 candidate anomalies in the default selection and exercised six historical forecasts. Held-out GMV WAPE ranged from 20.70% to 35.08%. See [methodology](docs/ml_methodology.md) for limits and notebook 07 for reproduction. Three decision tests and the warehouse checker passed. Full release checks follow in Phase 7.

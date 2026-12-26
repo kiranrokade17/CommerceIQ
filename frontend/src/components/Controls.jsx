@@ -236,7 +236,7 @@ export function Toolbar({ meta, params, apply, table }) {
         <SlidersHorizontal size={15} />
         Filters{active.length > 0 && ' · ' + active.length}
       </button>
-      <ExportButton name={table} params={params} />
+      {table && <ExportButton name={table} params={params} />}
       {modal && (
         <Modal title={modal} close={() => setModal('')}>
           {modal === 'Filters' ? <FilterForm {...props} /> : <Dates {...props} />}

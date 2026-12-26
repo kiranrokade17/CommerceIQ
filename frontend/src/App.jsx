@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { lazy, Suspense } from 'react'
+import { GitBranch, TrendingUp, ScanSearch, SlidersHorizontal, Lightbulb } from 'lucide-react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -32,7 +34,16 @@ import { Modal, dimensionKeys } from './components/Controls'
 import DatasetSetup from './pages/DatasetSetup'
 import Analytics, { Failure, Loading } from './pages/Analytics'
 import './dashboard.css'
+import './pages/extensions.css'
 
+const Decisions = lazy(() => import('./pages/Decisions'))
+const decisions = {
+  diagnosis: ['Root causes', 'Root cause analysis', GitBranch],
+  forecasting: ['Forecasting', 'Historical forecast', TrendingUp],
+  anomalies: ['Anomalies', 'Anomaly detection', ScanSearch],
+  simulator: ['Simulator', 'Decision simulator', SlidersHorizontal],
+  insights: ['Insights', 'Business insights', Lightbulb],
+}
 const navigation = {
   overview: ['Overview', 'Executive overview', LayoutDashboard],
   sales: ['Sales analytics', 'Sales & revenue analytics', ChartNoAxesCombined],
@@ -42,6 +53,7 @@ const navigation = {
   delivery: ['Delivery', 'Delivery & logistics', Truck],
   geography: ['Geography', 'Geographic analytics', Map],
   reviews: ['Satisfaction', 'Customer satisfaction', MessageSquareText],
+  ...decisions,
   setup: ['Data source', 'Dataset setup', FileSpreadsheet],
   dictionary: ['Data dictionary', 'Data dictionary & methodology', BookOpen],
   settings: ['Settings', 'Workspace settings', Settings],
@@ -384,6 +396,10 @@ function Shell({ area }) {
             {Object.keys(navigation).slice(0, 8).map(nav)}
           </div>
           <div className="nav-group">
+            <small>Decisions</small>
+            {Object.keys(decisions).map(nav)}
+          </div>
+          <div className="nav-group">
             <small>Workspace</small>
             {['setup', 'dictionary', 'settings'].map(nav)}
           </div>
@@ -472,6 +488,10 @@ function Shell({ area }) {
               <Loading />
             ) : warehouse.isError ? (
               <Failure query={warehouse} />
+            ) : Object.hasOwn(decisions, area) ? (
+              <Suspense fallback={<Loading />}>
+                <Decisions key={area} {...{ apply, reset, params, meta, area, title }} />
+              </Suspense>
             ) : (
               <Analytics key={area} {...{ go, apply, reset, params, meta, area, title, dark, pageSize }} />
             )}

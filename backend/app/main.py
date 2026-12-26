@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.api.analytics import router as analytics
+from app.api.decisions import router as decisions
 from app.api.routes import router
 from app.config import Settings
 from app.utils.logging import request_logger
@@ -27,7 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["Accept", "Content-Type"],
     )
 
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api.include_router(router)
     api.include_router(analytics)
+    api.include_router(decisions)
     return api
 
 
