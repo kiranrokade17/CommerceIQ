@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { lazy, Suspense } from 'react'
+import { Activity, ShieldCheck, FileDown, PlayCircle } from 'lucide-react'
 import { GitBranch, TrendingUp, ScanSearch, SlidersHorizontal, Lightbulb } from 'lucide-react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -37,6 +38,13 @@ import './dashboard.css'
 import './pages/extensions.css'
 
 const Decisions = lazy(() => import('./pages/Decisions'))
+const Operations = lazy(() => import('./pages/Operations'))
+const operations = {
+  replay: ['Replay', 'Historical replay', PlayCircle],
+  pipeline: ['Pipeline', 'Pipeline monitoring', Activity],
+  quality: ['Data quality', 'Data quality', ShieldCheck],
+  reports: ['Reports', 'Reports & exports', FileDown],
+}
 const decisions = {
   diagnosis: ['Root causes', 'Root cause analysis', GitBranch],
   forecasting: ['Forecasting', 'Historical forecast', TrendingUp],
@@ -54,6 +62,7 @@ const navigation = {
   geography: ['Geography', 'Geographic analytics', Map],
   reviews: ['Satisfaction', 'Customer satisfaction', MessageSquareText],
   ...decisions,
+  ...operations,
   setup: ['Data source', 'Dataset setup', FileSpreadsheet],
   dictionary: ['Data dictionary', 'Data dictionary & methodology', BookOpen],
   settings: ['Settings', 'Workspace settings', Settings],
@@ -401,6 +410,7 @@ function Shell({ area }) {
           </div>
           <div className="nav-group">
             <small>Workspace</small>
+            {Object.keys(operations).map(nav)}
             {['setup', 'dictionary', 'settings'].map(nav)}
           </div>
         </nav>
@@ -488,6 +498,10 @@ function Shell({ area }) {
               <Loading />
             ) : warehouse.isError ? (
               <Failure query={warehouse} />
+            ) : Object.hasOwn(operations, area) ? (
+              <Suspense fallback={<Loading />}>
+                <Operations key={area} {...{ area, params, meta, apply, title }} />
+              </Suspense>
             ) : Object.hasOwn(decisions, area) ? (
               <Suspense fallback={<Loading />}>
                 <Decisions key={area} {...{ apply, reset, params, meta, area, title }} />

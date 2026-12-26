@@ -96,6 +96,7 @@ def isolated_database(tmp_path_factory):
                 "schema/002_warehouse",
                 "views/002_metrics",
                 "transformations/002_refresh",
+                "schema/003_operations",
             ):
                 conn.execute((ROOT / f"sql/{source}.sql").read_text(encoding="utf-8"))
             yield conn

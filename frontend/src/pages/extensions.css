@@ -94,6 +94,30 @@ fieldset:disabled {
 .dashboard .button-row {
   flex-wrap: wrap;
 }
+.report-choice {
+  text-align: left;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.report-choice[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--tint);
+}
+.report-choice b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--brand);
+}
+.dashboard legend,
+.dashboard fieldset,
+.dashboard .duo > * {
+  min-width: 0;
+}
+.dashboard > .toolbar {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
 @media (max-width: 600px) {
   .page .panel-title {
     flex-wrap: wrap;

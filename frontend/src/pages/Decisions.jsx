@@ -34,9 +34,9 @@ function Comparison({ data }) {
 function Diagnosis({ data, apply }) {
   const [dim, set] = useState('category')
   const rows = data.groups[dim]
-  const steps = rows.map((x,index) => {
-    const from = rows.slice(0,index).reduce((total,row)=>total+row.change,data.previous)
-    return { ...x, from, to: from+x.change }
+  const steps = rows.map((x, index) => {
+    const from = rows.slice(0, index).reduce((total, row) => total + row.change, data.previous)
+    return { ...x, from, to: from + x.change }
   })
   const min = Math.min(...steps.map((x) => Math.min(x.from, x.to))),
     span = Math.max(...steps.map((x) => Math.max(x.from, x.to))) - min || 1

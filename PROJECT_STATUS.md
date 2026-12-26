@@ -9,8 +9,8 @@ Updated 2026-12-27. The [development plan](DEVELOPMENT_PLAN.md) defines phase bo
 | 3. Warehouse and SQL | Complete | 6 dimensions, 5 facts, 45 executed queries, 15 reconciled measures, 6 notebooks |
 | 4. Core application | Complete | Eight dashboards, read-only APIs, seven downloadable tables, verified SQL and browser results |
 | 5. Advanced analytics | Implemented | Forecast evaluation, GMV drivers, scenarios, alerts and insights. Browser regression in Phase 7 |
-| 6. Automation and BI | In progress | Replay, monitoring, quality, Power BI and reports |
-| 7. Quality and portfolio | Pending | End-to-end test evidence, measurements, case study and release |
+| 6. Automation and BI | Complete | Transactional replay, monitoring, quality, six reconciled BI extracts, five report types |
+| 7. Quality and portfolio | In progress | End-to-end test evidence, measurements, case study and release |
 
 ## Phase 1 record
 
@@ -113,6 +113,12 @@ Incremental loads accept changed files in complete snapshots and refuse disappea
 ### Remaining limits
 
 The local app uses historical data and has no public deployment or authentication. CSV exports stop at 100,000 rows or about 32 million characters. Vite still warns about the lazy Plotly cohort bundle at 1.37 MB minified, about 452 KB gzip. The state map also loads on demand. Phase 5 requires approval under the master prompt.
+
+## Phase 6 record
+
+2026-12-27 — Migration 003 added replay and BI schemas. Replay uses one scheduler, transaction checkpoints and timestamp-gated views. A forced-rollback run released 99,441 distinct purchases, 112,650 lines and 99,224 reviews with two volume alerts. Verified pause, resume, checkpoint recovery and reset. The scheduler test also ran against an isolated database. Completed replay shows 96,476 timestamped deliveries. Two delivered orders have no recorded delivery time.
+
+The report checker opened all 15 format and report combinations, verifying the São Paulo filtered GMV or snapshot exclusion total. Corrected PostgreSQL COPY to select from each view. Reconciled six CSV exports with PostgreSQL, including BRL 13,221,498.11 GMV. [Power BI instructions](powerbi/README.md) cover model setup and DAX. Desktop authoring remains unverified.
 
 ## Phase 5 record
 
