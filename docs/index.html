@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CommerceIQ · Brazilian e-commerce analytics</title>
+    <meta
+      name="description"
+      content="Explore 18 months of Brazilian e-commerce sales, a GMV breakdown and a historical forecast from CommerceIQ."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f7fc;
+        color: #19203b;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main,
+      nav,
+      footer {
+        width: min(1080px, 92%);
+        margin: auto;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #e5e7f2;
+      }
+      nav,
+      .row,
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      nav,
+      .row {
+        justify-content: space-between;
+      }
+      nav {
+        padding: 17px 0;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .brand span,
+      a,
+      .eyebrow {
+        color: #5043d5;
+      }
+      a {
+        font-weight: 600;
+        text-underline-offset: 4px;
+      }
+      nav a {
+        font-size: 14px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        font-weight: 750;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4.3vw, 51px);
+        line-height: 1.13;
+        letter-spacing: -0.045em;
+        margin: 12px 0 16px;
+        max-width: 850px;
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.03em;
+      }
+      p,
+      footer {
+        color: #53617b;
+      }
+      .intro {
+        padding: 48px 0 28px;
+        max-width: 850px;
+      }
+      .panel {
+        border: 1px solid #e0e4f1;
+        border-radius: 18px;
+        background: white;
+        padding: clamp(14px, 3vw, 30px);
+        box-shadow: 0 6px 24px #18225606;
+      }
+      .tabs {
+        gap: 5px;
+        background: #f1f3fa;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        color: #465471;
+        background: transparent;
+        border-radius: 7px;
+        padding: 7px 12px;
+      }
+      button[aria-pressed='true'] {
+        color: white;
+        background: #5246e3;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 23px 0;
+      }
+      .cards button {
+        text-align: left;
+        padding: 16px;
+        border: 1px solid #e4e7f2;
+      }
+      .cards button[aria-pressed='true'] {
+        background: #f2f1ff;
+        color: #4939c9;
+        border-color: #bbb5ff;
+      }
+      .cards b {
+        display: block;
+        font-size: clamp(18px, 2.3vw, 28px);
+        letter-spacing: -0.045em;
+        margin-top: 6px;
+      }
+      #bars {
+        display: flex;
+        align-items: stretch;
+        height: 205px;
+        gap: clamp(3px, 1vw, 13px);
+        background: repeating-linear-gradient(
+          0deg,
+          #e8ebf5 0 1px,
+          transparent 1px 25%
+        );
+      }
+      #bars button {
+        display: flex;
+        align-items: end;
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+      }
+      #bars i {
+        width: 100%;
+        background: #b7b4fa;
+        border-radius: 5px 5px 0 0;
+      }
+      #bars button:is(:focus, :hover, [aria-pressed='true']) i {
+        background: #5246e3;
+      }
+      #bars button[aria-pressed='true'] {
+        background: transparent;
+      }
+      #detail {
+        font-weight: 650;
+        margin: 10px 0;
+        color: #4939c9;
+      }
+      .axis,
+      .note,
+      footer {
+        font-size: 13px;
+        color: #616d84;
+      }
+      .axis {
+        margin: 6px 0 16px;
+      }
+      .story {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin: 38px 0;
+      }
+      .story h2 {
+        margin-bottom: 8px;
+      }
+      .preview {
+        margin-top: 18px;
+        width: 100%;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid #e3e6f3;
+      }
+      footer {
+        padding: 32px 0 48px;
+      }
+      @media (max-width: 650px) {
+        .story {
+          grid-template-columns: 1fr;
+        }
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 6px;
+          margin: 16px 0;
+        }
+        .cards button {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          padding: 10px;
+        }
+        .cards b {
+          margin: 0;
+        }
+        .intro {
+          padding: 30px 0 20px;
+        }
+        .tabs {
+          gap: 2px;
+        }
+        button {
+          padding: 7px 9px;
+        }
+        #bars {
+          height: 160px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">Commerce<span>IQ</span></div>
+        <div class="row">
+          <a id="source" hidden>GitHub ↗</a
+          ><a href="sample-executive.pdf">Sample report ↗</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Portfolio demo · Olist Brazil</div>
+        <h1>What drove the R$1.01M increase in merchandise sales?</h1>
+        <p>
+          From February through July 2018, delivered merchandise value rose
+          22.6% over the preceding six months. Higher order volume accounted for
+          about 90% of the increase. Explore the monthly figures below.
+        </p>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <h2>Sales performance</h2>
+          <div
+            class="tabs"
+            id="periods"
+            role="group"
+            aria-label="Period ending July 2018"
+          >
+            <button data-n="6">6 months</button
+            ><button data-n="12">12 months</button
+            ><button data-n="18">18 months</button>
+          </div>
+        </div>
+        <div class="cards" role="group" aria-label="Metric to chart"></div>
+        <p id="detail" aria-live="polite"></p>
+        <div id="bars" role="group" aria-label="Select a month"></div>
+        <div class="row axis">
+          <span id="first"></span><span>Jul 2018</span>
+        </div>
+        <p class="note">
+          Select a metric and a bar to inspect a month. GMV sums delivered item
+          prices excluding freight. Total orders include all statuses. The chart
+          uses the 18 months with delivered purchases on every calendar day.
+        </p>
+      </section>
+      <section class="story">
+        <div>
+          <h2>More orders or bigger baskets?</h2>
+          <p>
+            At the earlier average order value, 6,671 extra delivered orders
+            contributed R$907,803. The rise in average basket size added
+            R$98,310. Seasonality may also affect this comparison.
+          </p>
+        </div>
+        <div>
+          <h2>How reliable was the forecast?</h2>
+          <p>
+            Five forecasting approaches were evaluated on historical data. On
+            separate test windows, GMV error measured by WAPE was 20.70% over
+            seven days and 35.08% over 90 days.
+          </p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <h2>Inside the application</h2>
+          <div class="tabs" id="views" role="group" aria-label="Screenshot">
+            <button data-view="executive-overview" aria-pressed="true">
+              Overview</button
+            ><button data-view="diagnosis" aria-pressed="false">Drivers</button
+            ><button data-view="forecasting" aria-pressed="false">
+              Forecast
+            </button>
+          </div>
+        </div>
+        <a id="zoom" href="executive-overview.png"
+          ><img
+            class="preview"
+            alt="CommerceIQ executive overview screenshot"
+            src="executive-overview.png"
+        /></a>
+        <p class="note">
+          Open the screenshot for full size. The complete React, FastAPI and
+          PostgreSQL application runs locally. This demo uses a fixed snapshot
+          of aggregate results.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Source ·
+      <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
+        >Brazilian E-Commerce Public Dataset by Olist</a
+      >
+      · Historical purchases in BRL · 99,441 orders in the full dataset
+    </footer>
+    <script src="portfolio.js"></script>
+  </body>
+</html>

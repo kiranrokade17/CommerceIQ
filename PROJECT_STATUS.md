@@ -139,3 +139,7 @@ The report checker opened all 15 format and report combinations, verifying the S
 The original committed load recorded 33.913 seconds. On this verification run PostgreSQL execution time across 45 queries had a median of 344.862 ms and maximum of 1,435.442 ms. The in-process overview request took 5.69 s for full history and 2.31 s for the opening six months during concurrent checks. The release Python worker reached a peak Windows working set of about 224 MiB during browser tests, excluding the database and Chrome. These observations describe this laptop and workload.
 
 The release targets a trusted local user. No public hosting, shared authentication or native Power BI file was deployed. Docker Compose and Power BI Desktop are unavailable on this machine. The Plotly cohort bundle still triggers the Vite chunk-size warning. It loads on demand. No external publication or repository push occurred.
+
+## Portfolio preview
+
+Prepared [a static GitHub Pages demo](docs/index.html) with 18 comparable months from warehouse.monthly, a screenshot gallery and an aggregate PDF. Chrome verified all three time ranges, all three metrics and the gallery at 320, 390, 768 and 1,440 pixels. The default GMV matches BRL 5,454,903.48. GitHub publication remains with the repository owner.

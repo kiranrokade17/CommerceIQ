@@ -9,6 +9,10 @@ CommerceIQ is a local-first project for examining sales, purchasing patterns and
 
 **Local release for Windows** · Eight dashboards, five decision tools, historical replay, pipeline and quality monitoring, reports, settings, data source and methodology. The pipeline validated 1,550,922 records from nine original CSVs covering 99,441 orders purchased between September 4, 2016 and October 17, 2018. The [phase tracker](PROJECT_STATUS.md) records the verification results.
 
+### Preview without installation
+
+Open [docs/index.html](docs/index.html) from a local checkout to explore 18 months of aggregate results, switch dashboard views and read the [sample report](docs/sample-executive.pdf). The browser demo works offline. For GitHub Pages, publish the `/docs` folder from `main`. The full application and its database run separately.
+
 ### Start the prepared workspace
 
 Run this in PowerShell from the repository root. On a fresh checkout, follow the Windows setup and database steps below first.
