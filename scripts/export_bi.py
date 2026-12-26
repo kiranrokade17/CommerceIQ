@@ -25,7 +25,9 @@ def export():
             with (
                 c.cursor() as cur,
                 path.open("wb") as out,
-            cur.copy(f"COPY (SELECT * FROM bi.{name}) TO STDOUT CSV HEADER") as data,
+                cur.copy(
+                    f"COPY (SELECT * FROM bi.{name}) TO STDOUT CSV HEADER"
+                ) as data,
             ):
                 for block in data:
                     out.write(block)

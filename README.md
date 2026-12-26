@@ -7,9 +7,19 @@ Transform Raw Data into Intelligent Business Decisions.
 
 CommerceIQ is a local-first project for examining sales, purchasing patterns and delivery performance using the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). The goal is to let a manager trace a change in a KPI to its supporting orders and compare possible actions.
 
-**Phase 4 is complete.** Eight interactive dashboards use the local PostgreSQL warehouse. The pipeline validated 1,550,922 records from nine original CSVs covering 99,441 orders purchased between September 4, 2016 and October 17, 2018. See the [phase tracker](PROJECT_STATUS.md) for evidence and remaining work.
+**Local release for Windows** · Eight dashboards, five decision tools, historical replay, pipeline and quality monitoring, reports, settings, data source and methodology. The pipeline validated 1,550,922 records from nine original CSVs covering 99,441 orders purchased between September 4, 2016 and October 17, 2018. The [phase tracker](PROJECT_STATUS.md) records the verification results.
 
-Open the [executive dashboard](http://127.0.0.1:5173/) after starting the database, API and frontend. The [dashboard guide](docs/dashboard_guide.md) explains the initial six-month period, filters, scoring and exports. Use **All history** in the date picker to reconcile the figures below.
+### Start the prepared workspace
+
+Run this in PowerShell from the repository root. On a fresh checkout, follow the Windows setup and database steps below first.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-release.ps1
+```
+
+Open [CommerceIQ](http://127.0.0.1:8000/). FastAPI serves the built React app and API on a single loopback port. Pass `-Build` after frontend changes. Stop the foreground server with Ctrl+C. The local database persists across restarts. Use one server at a time. Keep the service private to a trusted computer. [Operating limits](docs/limitations.md) explain the security and deployment boundary.
+
+The [dashboard guide](docs/dashboard_guide.md) covers the six-month opening period, filters, scoring and exports. Use **All history** to reproduce the full snapshot totals.
 
 ![Executive overview of historical Olist sales](docs/executive-overview.png)
 
@@ -23,7 +33,20 @@ Delivered orders accounted for BRL 13,221,498.11 in merchandise. Across 96,470 e
 - [45 business questions and executable PostgreSQL queries](docs/business_questions.md)
 - [Warehouse diagram and data dictionary](docs/data_dictionary.md)
 - [KPI formulas, attribution and eligibility](docs/kpi_dictionary.md)
-- [Six reproducible notebooks](notebooks)
+- [Seven reproducible notebooks](notebooks)
+- [GMV case study and recommendations](docs/business_case_study.md)
+- [Historical forecast performance and decision methods](docs/ml_methodology.md)
+- [Power BI model, measures and refresh](powerbi/README.md)
+- [Example executive PDF for São Paulo](docs/sample-executive.pdf)
+- [Demo, interview guide and resume bullets](docs/interview_preparation.md)
+
+![Forecast validation and test view](docs/forecasting.png)
+
+## Technology and business workflow
+
+Python, Pandera and pandas validate inputs. PostgreSQL, Alembic and Psycopg publish a consistent analytical snapshot. FastAPI serves the React workspace, with TanStack Query, Axios, Tailwind, Recharts and Plotly. SciPy, Statsmodels and scikit-learn support analysis. APScheduler advances replay while openpyxl and ReportLab generate local documents.
+
+Use **Root causes** to investigate changes in GMV. Compare volume and basket value and drill into a state or category. **Forecasting** compares five approaches. Choose All history for a 90-day forecast. **Anomalies** and **Insights** prioritize follow-up. In **Simulator**, pin one calculation and change assumptions for a side-by-side comparison. **Replay** has its own clock. **Pipeline** and **Data quality** describe the loaded source. **Reports** provides filtered summaries in CSV, Excel and PDF.
 
 ## Run locally on Windows 11
 
@@ -38,7 +61,7 @@ npm.cmd --prefix frontend ci --no-audit --no-fund
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-On a fresh checkout, follow **Validate and load PostgreSQL** below before using analytics. For an existing local warehouse, use two terminals in the project root. Start the database and API in the first.
+On a fresh checkout, follow **Validate and load PostgreSQL** below before using analytics. Use the release command above for routine use. For development with hot module replacement and API documentation, use two terminals in the project root. Start the database and API in the first.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\local_postgres.py start
@@ -104,6 +127,7 @@ The API loads optional values from the root `.env` and accepts process environme
 | CIQ_DATABASE_URL | unset | Optional server-side PostgreSQL connection URI for an existing dedicated database |
 | CIQ_ALLOWED_ORIGINS | Loopback and localhost on port 5173 | JSON array of explicit HTTP(S) origins without trailing slashes |
 | CIQ_LOG_LEVEL | INFO | Request log threshold. DEBUG, INFO, WARNING or ERROR |
+| CIQ_REPLAY_SECONDS | 10 in launcher | Seconds per scheduled replay batch. Use 0 to disable. The application waits for an explicit start or a previously running session |
 
 This foundation is intended for a trusted local computer. Keep the services bound to loopback. The production setting alone does not provide authentication, TLS or deployment infrastructure.
 
@@ -120,7 +144,23 @@ npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```
 
-While both servers are running, confirm that direct and proxied health agree.
+With the original Olist snapshot installed, run these additional checks. Replay verification uses a rolled-back transaction. BI exports contain row-level data and stay in the ignored reports directory.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_decisions.py
+.\.venv\Scripts\python.exe scripts\check_operations.py
+.\.venv\Scripts\python.exe scripts\export_bi.py
+```
+
+To check the running release using installed Chrome, install the optional browser driver in an isolated folder.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --target .tools\browser playwright==1.66.0
+$env:PYTHONPATH = "$PWD\.tools\browser"
+.\.venv\Scripts\python.exe scripts\check_browser.py
+```
+
+For the two-terminal development workflow only, confirm that direct and proxied health agree.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
@@ -132,7 +172,7 @@ Invoke-RestMethod http://127.0.0.1:5173/api/v1/health
 
 ```mermaid
 flowchart LR
-    A[React and TanStack Query] -->|Axios| B[Vite proxy]
+    A[React and TanStack Query] -->|Axios| B[Same origin or Vite development proxy]
     B --> C[FastAPI v1]
     C --> D[Service health]
     C --> E[Expected filename check]
@@ -147,6 +187,16 @@ flowchart LR
     C --> N[Analytics API]
     N --> L
     N --> K
+    N --> O[Forecasts, diagnostics and reports]
+    K --> P[BI views and CSV exports]
+    K --> Q[Historical replay sessions]
+    R[APScheduler] --> Q
 ```
 
-See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for analytical APIs, forecasting, automation and Power BI milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.
+See [architecture](docs/architecture.md) for the working interfaces and [development plan](DEVELOPMENT_PLAN.md) for delivery milestones. The source currency is BRL. Merchandise value, payments and freight represent different quantities. The dataset cannot establish profit, inventory levels or realized savings.
+
+### Optional database container
+
+The Windows helper is the tested database path. On a separate installation with Docker Compose, set a private CIQ_POSTGRES_PASSWORD in the ignored .env, run `docker compose up -d postgres`, and configure CIQ_DATABASE_URL for user ciq_owner, database commerceiq, host 127.0.0.1 and port 55433 using the encoded password. Skip the portable database commands. Apply migrations, load and verify the snapshot as above. Stop the container with `docker compose stop`. This optional path uses its own persistent volume.
+
+Future work includes multi-user access controls for shared environments, a native Power BI model verified in Desktop and repeated forecast evaluation with new observation periods.

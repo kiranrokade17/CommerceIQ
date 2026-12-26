@@ -15,7 +15,7 @@ export function Picker({ name, value, set, options }) {
       <select value={value} onChange={(e) => set(e.target.value)}>
         {options.map((x) => (
           <option key={x} value={x}>
-            {titleCase(x)}
+            {['gmv', 'pdf', 'csv', 'xlsx'].includes(x) ? x.toUpperCase() : titleCase(x)}
           </option>
         ))}
       </select>

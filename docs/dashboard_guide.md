@@ -1,6 +1,6 @@
 # CommerceIQ dashboard guide
 
-Start the [local database, API and frontend](../README.md). Open [Overview](http://127.0.0.1:5173/). The app uses the last committed historical Olist snapshot. The Data source checklist only checks filenames.
+Start the [local release](../README.md). Open [Overview](http://127.0.0.1:8000/). The app uses the last committed historical Olist snapshot. The Data source checklist only checks filenames. See [decision methods](ml_methodology.md) and [operations](architecture.md) for forecasting, replay and reports.
 
 ## First exploration
 

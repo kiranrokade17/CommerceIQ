@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import folderIcon from '../assets/folder.svg'
 import { Check, Copy, Folder, ShieldCheck } from 'lucide-react'
 
 function Directory({ path }) {
@@ -35,7 +36,7 @@ export default function SetupGuide({ directory, complete }) {
   return (
     <aside className="card" aria-labelledby="guide-heading">
       <div className="illustration">
-        <img src="/folder.svg" width="320" height="148" alt="" />
+        <img src={folderIcon} width="320" height="148" alt="" />
       </div>
       <div className="space-y-5 p-6">
         <h2 id="guide-heading">{complete ? 'All filenames found' : 'Add your dataset'}</h2>

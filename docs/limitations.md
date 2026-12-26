@@ -1,0 +1,9 @@
+# Limits and operating assumptions
+
+- This is a single-user historical application bound to loopback. The workstation account is the trust boundary. Anyone who can use the local service can inspect data, download records and operate replay. A shared or public deployment needs authentication, authorization, TLS, restricted database roles, secrets management, restore tests and a capacity review. No external service was deployed.
+- The source covers 2016–2018, with 18 fully covered months. Unseen purchases, acquisition channels, stock, margin, costs, verified churn, refunds and realized improvements are unavailable.
+- Final statuses group outcomes by purchase date. Payment and review amounts belong to whole orders. A linked seller or category can share a delivery or rating with others. Evidence describes associations. The date coverage check is a heuristic.
+- Historical replay cannot reconstruct every status transition. Approval proxies payment availability. Items are treated as known at purchase. Reviews require both creation and response timestamps. Deliveries without a timestamp remain hidden. Replay metrics are independent of the finalized warehouse dashboards.
+- The browser and server cache by snapshot and filter. Reload after a new import. Report downloads are summaries. Use the table CSV control for matching rows. The order export limit is 100,000 rows and approximately 32 million characters.
+- Model selection and anomaly screening use a small historical sample. See [forecast methodology](ml_methodology.md). Scenario estimates omit effects that the data cannot identify.
+- The 1.37 MB Plotly bundle loads only for eligible cohort views. Validate public hosting and mobile network budgets separately. Optional Docker Compose and native Power BI authoring require external tools and were not exercised here.

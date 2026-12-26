@@ -64,7 +64,9 @@ export default function AnalysisTable({ title, rows, columns, select }) {
                           setOrder({ key, dir: order.key === key ? -order.dir : -1 })
                         }}
                       >
-                        {titleCase(key)}
+                        {['mae', 'rmse', 'mape', 'wape', 'gmv'].includes(key)
+                          ? key.toUpperCase()
+                          : titleCase(key)}
                         <ArrowUpDown size={12} />
                       </button>
                     </th>
@@ -93,7 +95,7 @@ export default function AnalysisTable({ title, rows, columns, select }) {
             </table>
           </div>
           <div className="pager row-between">
-            {number(list.length)} records
+            {number(list.length)} {list.length === 1 ? 'record' : 'records'}
             <div className="button-row">
               <button className="btn small" disabled={!page} onClick={() => setPage(page - 1)}>
                 Previous

@@ -53,3 +53,16 @@ erDiagram
 | refresh_history | One row per published ingestion, referencing control.runs.run_id, with refresh timestamp and order count |
 
 There is no source inventory, cost ledger, verified profit or carrier expense. The customer location applies to the recorded order and should not be treated as a permanent address.
+
+## Operational projections
+
+Migration 003 adds the following objects without changing historical fact grain.
+
+| Object | Grain and use |
+| --- | --- |
+| replay.sessions | One session per simulation with a snapshot, state, ordered cursor and next eligible scheduler time |
+| replay.purchases | One released order per session. Composite key prevents duplicates |
+| replay.events | One event per committed action or batch, including row count, cutoff and optional alert |
+| replay.visible | One order of the current snapshot and session with timestamp-gated fulfillment milestones |
+| replay.items, replay.payments, replay.reviews | Released child records at their respective warehouse grain. See [visibility assumptions](architecture.md) |
+| bi.calendar, bi.orders, bi.buyers, bi.items, bi.payments, bi.sellers | Reporting views for each day, order, delivered buyer, item, tender and seller. See [Power BI](../powerbi/README.md) |

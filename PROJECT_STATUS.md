@@ -8,9 +8,9 @@ Updated 2026-12-27. The [development plan](DEVELOPMENT_PLAN.md) defines phase bo
 | 2. Data engineering | Complete | Nine CSVs profiled and ingested, PostgreSQL and export counts reconciled, repeat runs and rollback tested |
 | 3. Warehouse and SQL | Complete | 6 dimensions, 5 facts, 45 executed queries, 15 reconciled measures, 6 notebooks |
 | 4. Core application | Complete | Eight dashboards, read-only APIs, seven downloadable tables, verified SQL and browser results |
-| 5. Advanced analytics | Implemented | Forecast evaluation, GMV drivers, scenarios, alerts and insights. Browser regression in Phase 7 |
+| 5. Advanced analytics | Complete | Forecast evaluation, GMV drivers, scenarios, alerts and insights |
 | 6. Automation and BI | Complete | Transactional replay, monitoring, quality, six reconciled BI extracts, five report types |
-| 7. Quality and portfolio | In progress | End-to-end test evidence, measurements, case study and release |
+| 7. Quality and portfolio | Complete for local use | Release build, 20 browser routes, 32 Python and 11 frontend tests, seven notebooks and documentation |
 
 ## Phase 1 record
 
@@ -112,7 +112,11 @@ Incremental loads accept changed files in complete snapshots and refuse disappea
 
 ### Remaining limits
 
-The local app uses historical data and has no public deployment or authentication. CSV exports stop at 100,000 rows or about 32 million characters. Vite still warns about the lazy Plotly cohort bundle at 1.37 MB minified, about 452 KB gzip. The state map also loads on demand. Phase 5 requires approval under the master prompt.
+The local app uses historical data and has no public deployment or authentication. CSV exports stop at 100,000 rows or about 32 million characters. Vite still warns about the lazy Plotly cohort bundle at 1.37 MB minified, about 452 KB gzip. The state map also loads on demand.
+
+## Phase 5 record
+
+2026-12-27 — The request to finish all remaining phases supersedes the earlier approval pause. Added five decision pages and APIs, extending the existing historical RFM analysis. The default GMV change reconciles across all three breakdowns and two components. The checker found 34 candidate anomalies in the default selection and exercised six historical forecasts. Held-out GMV WAPE ranged from 20.70% to 35.08%. See [methodology](docs/ml_methodology.md) for limits and notebook 07 for reproduction. Three decision tests and the warehouse checker passed. Full release checks follow in Phase 7.
 
 ## Phase 6 record
 
@@ -120,6 +124,18 @@ The local app uses historical data and has no public deployment or authenticatio
 
 The report checker opened all 15 format and report combinations, verifying the São Paulo filtered GMV or snapshot exclusion total. Corrected PostgreSQL COPY to select from each view. Reconciled six CSV exports with PostgreSQL, including BRL 13,221,498.11 GMV. [Power BI instructions](powerbi/README.md) cover model setup and DAX. Desktop authoring remains unverified.
 
-## Phase 5 record
+## Phase 7 record
 
-2026-12-27 — The request to finish all remaining phases supersedes the earlier approval pause. Added five decision pages and APIs, extending the existing historical RFM analysis. The default GMV change reconciles across all three breakdowns and two components. The checker found 34 candidate anomalies in the default selection and exercised six historical forecasts. Held-out GMV WAPE ranged from 20.70% to 35.08%. See [methodology](docs/ml_methodology.md) for limits and notebook 07 for reproduction. Three decision tests and the warehouse checker passed. Full release checks follow in Phase 7.
+2026-12-27 — Prepared the [Windows release](scripts/start-release.ps1). It serves the built UI and API on 127.0.0.1 port 8000 with one worker. See [README](README.md), [case study](docs/business_case_study.md), [sample report](docs/sample-executive.pdf), [demo and interview guide](docs/interview_preparation.md) and [limitations](docs/limitations.md).
+
+### Verification
+
+- Clean installs from the pinned Python requirements and npm lock completed in isolated folders. The Python suite passed all 32 tests in both environments. The frontend suite passed 11 tests. Dependency consistency, Ruff, ESLint and Vite checks passed.
+- Rechecked source reconciliation, all 15 warehouse measures, all 45 analytical queries, eight dashboard totals, six forecasts, replay recovery and 15 report outputs. Executed all seven notebooks in fresh kernels. No raw CSV, credentials, model artifacts or row-level BI extracts were staged.
+- Chrome loaded all 20 routes on the built release at 1,440, 1,024, 390 and 320 pixels. The initial release check found an inline theme script blocked by the content policy and a missing setup image. Bundling both fixed the issues. Rechecked filtering, paging, CSV and PDF downloads, scenario pinning, forecast selection, dark theme persistence and mobile navigation.
+
+### Measurements and release boundary
+
+The original committed load recorded 33.913 seconds. On this verification run PostgreSQL execution time across 45 queries had a median of 344.862 ms and maximum of 1,435.442 ms. The in-process overview request took 5.69 s for full history and 2.31 s for the opening six months during concurrent checks. The release Python worker reached a peak Windows working set of about 224 MiB during browser tests, excluding the database and Chrome. These observations describe this laptop and workload.
+
+The release targets a trusted local user. No public hosting, shared authentication or native Power BI file was deployed. Docker Compose and Power BI Desktop are unavailable on this machine. The Plotly cohort bundle still triggers the Vite chunk-size warning. It loads on demand. No external publication or repository push occurred.
